@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management System</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.15);
+            --border: #334155;
+            --radius: 12px;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* App Header Layout */
+        .header {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .brand-title h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-title p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Interactive Header Date Picker Pill */
+        .header-date-picker {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(99, 102, 241, 0.18);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.2);
+        }
+
+        .header-date-picker:hover {
+            background: rgba(99, 102, 241, 0.32);
+            border-color: #818cf8;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .header-date-picker input[type="date"] {
+            background: transparent;
+            border: none;
+            color: #818cf8;
+            font-weight: 600;
+            font-size: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            cursor: pointer;
+            color-scheme: dark;
+        }
+
+        .header-date-picker input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            filter: invert(0.8) sepia(1) saturate(5) hue-rotate(200deg);
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 1.5rem 2rem;
+            flex: 1;
+        }
+
+        /* KPI Summary Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: #475569;
+        }
+
+        .kpi-info h3 {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .kpi-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .kpi-students .kpi-icon { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+        .kpi-present .kpi-icon { background: var(--success-bg); color: var(--success); }
+        .kpi-absent .kpi-icon { background: var(--danger-bg); color: var(--danger); }
+        .kpi-late .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+        .kpi-pct .kpi-icon { background: rgba(139, 92, 246, 0.15); color: #a78bfa; }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.75rem;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: #818cf8;
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            border-radius: 2px 2px 0 0;
+        }
+
+        /* Content Tab Sections */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Content Card Container */
+        .content-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Control Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .input-control {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.55rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-control:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #334155;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-success {
+            background: #10b981;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        /* Data Tables */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            min-width: 600px;
+        }
+
+        th {
+            background: #0f172a;
+            color: var(--text-muted);
+            padding: 0.85rem 1rem;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        /* Status Toggle Button Group */
+        .status-group {
+            display: inline-flex;
+            background: #0f172a;
+            padding: 3px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .status-opt {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .status-opt.active-present {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-opt.active-absent {
+            background: var(--danger);
+            color: white;
+        }
+
+        .status-opt.active-late {
+            background: var(--warning);
+            color: white;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .badge-success { background: var(--success-bg); color: var(--success); }
+        .badge-danger { background: var(--danger-bg); color: var(--danger); }
+        .badge-warning { background: var(--warning-bg); color: var(--warning); }
+        .badge-info { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+
+        /* Progress Bar */
+        .progress-bar-bg {
+            height: 8px;
+            background: #0f172a;
+            border-radius: 4px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 500px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            animation: modalSlide 0.25s ease;
+        }
+
+        @keyframes modalSlide {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border-left: 4px solid var(--success);
+            color: var(--text-main);
+            padding: 0.9rem 1.2rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: slideInRight 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1.25rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+
+        /* Responsive Media Queries */
+        @media (max-width: 1200px) {
+            .kpi-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .main-container {
+                padding: 1rem;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .kpi-card {
+                padding: 1rem;
+            }
+
+            .kpi-value {
+                font-size: 1.4rem;
+            }
+
+            .kpi-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+            }
+
+            .toolbar {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .toolbar .input-control, .toolbar .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .tab-btn {
+                padding: 0.6rem 0.9rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-title h1 {
+                font-size: 1.1rem;
+            }
+
+            .status-opt {
+                padding: 5px 8px;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div class="brand-title">
+                <h1>Attendance Management</h1>
+                <p>Daily Students Attendance Tracking System</p>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <!-- Dynamic Interactive Header Date Picker Pill -->
+            <div class="header-date-picker" title="Click to select date">
+                <i class="fa-solid fa-calendar-days" style="color: #818cf8;"></i>
+                <input type="date" id="headerDatePicker" onchange="handleDateSelect(this.value)">
+            </div>
+            
+            <button class="btn btn-secondary" id="refreshBtn" onclick="handleRefresh()" title="Refresh Data">
+                <i class="fa-solid fa-arrows-rotate" id="refreshIcon"></i> Refresh
+            </button>
+        </div>
+    </header>
+
+    <div class="main-container">
+
+        <!-- Top Metric KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card kpi-students">
+                <div class="kpi-info">
+                    <h3>TOTAL STUDENTS</h3>
+                    <div class="kpi-value" id="kpiTotalStudents">0</div>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-user-graduate"></i></div>
+            </div>
+
+            <div class="kpi-card kpi-present">
+                <div class="kpi-info">
+                    <h3>PRESENT TODAY</h3>
+                    <div class="kpi-value" id="kpiPresentCount">0</div>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-user-check"></i></div>
+            </div>
+
+            <div class="kpi-card kpi-absent">
+                <div class="kpi-info">
+                    <h3>ABSENT TODAY</h3>
+                    <div class="kpi-value" id="kpiAbsentCount">0</div>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-user-xmark"></i></div>
+            </div>
+
+            <div class="kpi-card kpi-late">
+                <div class="kpi-info">
+                    <h3>LATE TODAY</h3>
+                    <div class="kpi-value" id="kpiLateCount">0</div>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+            </div>
+
+            <div class="kpi-card kpi-pct">
+                <div class="kpi-info">
+                    <h3>ATTENDANCE RATE</h3>
+                    <div class="kpi-value" id="kpiAttendanceRate">0%</div>
+                </div>
+                <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboardTab', this)">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </button>
+            <button class="tab-btn" onclick="switchTab('markTab', this)">
+                <i class="fa-solid fa-calendar-check"></i> Mark Attendance
+            </button>
+            <button class="tab-btn" onclick="switchTab('studentsTab', this)">
+                <i class="fa-solid fa-users"></i> Student Directory
+            </button>
+            <button class="tab-btn" onclick="switchTab('reportsTab', this)">
+                <i class="fa-solid fa-file-chart-column"></i> Attendance Reports
+            </button>
+        </nav>
+
+        <!-- TAB 1: DASHBOARD OVERVIEW -->
+        <section id="dashboardTab" class="tab-content active">
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-square-poll-vertical" style="color: #818cf8;"></i> Live Attendance Overview
+                    </div>
+                    <div>
+                        <span class="badge badge-info" id="currentDateLabel">Date: Today</span>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 8px;">
+                        <span>Selected Date Attendance Completion</span>
+                        <span style="font-weight: 600;" id="progressPctText">0%</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Department</th>
+                                <th>Status on Selected Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardQuickTable">
+                            <!-- Populated dynamically via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB 2: MARK ATTENDANCE SHEET -->
+        <section id="markTab" class="tab-content">
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-calendar-days" style="color: #10b981;"></i> Mark Daily Attendance
+                    </div>
+                    <div class="toolbar">
+                        <input type="date" id="attendanceDate" class="input-control" onchange="handleDateSelect(this.value)">
+                        <select id="departmentFilter" class="input-control" onchange="filterAttendanceSheet()">
+                            <option value="">All Departments</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="markAll('Present')">Mark All Present</button>
+                        <button class="btn btn-secondary" onclick="markAll('Absent')">Mark All Absent</button>
+                        <button class="btn btn-success" onclick="saveAttendanceSheet()">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Attendance
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Department</th>
+                                <th style="text-align: center;">Attendance Status</th>
+                                <th>Remarks / Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceSheetBody">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB 3: STUDENT DIRECTORY -->
+        <section id="studentsTab" class="tab-content">
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-address-book" style="color: #f59e0b;"></i> Student Directory
+                    </div>
+                    <div class="toolbar">
+                        <input type="text" id="searchStudentInput" class="input-control" placeholder="Search by name or roll no..." onkeyup="searchStudents()">
+                        <button class="btn btn-secondary" onclick="openAddDepartmentModal()" title="Manage and delete departments">
+                            <i class="fa-solid fa-building"></i> Manage Departments
+                        </button>
+                        <button class="btn" onclick="openAddStudentModal()">
+                            <i class="fa-solid fa-user-plus"></i> Add Student
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Roll No</th>
+                                <th>Full Name</th>
+                                <th>Email Address</th>
+                                <th>Department</th>
+                                <th style="text-align: right;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB 4: REPORTS & STATS -->
+        <section id="reportsTab" class="tab-content">
+            <div class="content-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fa-solid fa-chart-pie" style="color: #a78bfa;"></i> Attendance Reports
+                    </div>
+                    <button class="btn btn-secondary" onclick="window.print()">
+                        <i class="fa-solid fa-print"></i> Print Report
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Student Name</th>
+                                <th>Department</th>
+                                <th>Total Days</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Late</th>
+                                <th>Attendance %</th>
+                                <th>Eligibility Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <!-- Dynamically populated -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MODAL: ADD NEW STUDENT -->
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="card-title"><i class="fa-solid fa-user-plus" style="color: var(--primary);"></i> Add New Student</h3>
+                <button class="modal-close" onclick="closeAddStudentModal()">&times;</button>
+            </div>
+            <form id="addStudentForm" onsubmit="handleSaveStudent(event)">
+                <div class="form-group">
+                    <label>Roll Number</label>
+                    <input type="text" id="mRollNo" class="input-control" placeholder="e.g. CS106" required>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="mName" class="input-control" placeholder="e.g. Amit Kumar" required>
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="mEmail" class="input-control" placeholder="e.g. amit@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <div style="display: flex; gap: 8px;">
+                        <select id="mDepartment" class="input-control" required style="flex: 1;">
+                            <!-- Populated dynamically -->
+                        </select>
+                        <button type="button" class="btn btn-secondary" onclick="openAddDepartmentModal()" title="Manage & Delete Departments" style="white-space: nowrap; padding: 0.6rem 0.9rem;">
+                            <i class="fa-solid fa-building"></i> Manage
+                        </button>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 1.5rem;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddStudentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-check"></i> Save Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: MANAGE & DELETE DEPARTMENTS -->
+    <div class="modal-overlay" id="departmentModal" style="z-index: 1050;">
+        <div class="modal" style="max-width: 620px; width: 92%;">
+            <div class="modal-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <h3 class="card-title" style="margin: 0;"><i class="fa-solid fa-building" style="color: var(--primary);"></i> Manage Departments</h3>
+                    <span class="badge badge-info" id="deptCountBadge">0 Departments</span>
+                </div>
+                <button class="modal-close" onclick="closeAddDepartmentModal()">&times;</button>
+            </div>
+            
+            <!-- Quick Add Department Form -->
+            <form id="addDepartmentModalForm" onsubmit="handleSaveDepartmentModal(event)" style="background: rgba(255, 255, 255, 0.03); padding: 1rem; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 1.25rem;">
+                <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.75rem; color: #818cf8; display: flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-plus-circle"></i> Add New Department
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 2fr auto; gap: 10px; align-items: end;">
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">Code</label>
+                        <input type="text" id="modalDeptCode" class="input-control" placeholder="e.g. AI, ME" maxlength="20" required style="width: 100%;">
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px;">Department Name</label>
+                        <input type="text" id="modalDeptName" class="input-control" placeholder="e.g. Artificial Intelligence" maxlength="100" required style="width: 100%;">
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-success" style="white-space: nowrap; height: 38px;">
+                            <i class="fa-solid fa-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Existing Departments List with Delete Option -->
+            <div style="margin-bottom: 0.6rem; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">
+                    <i class="fa-solid fa-list-check"></i> Existing Departments
+                </span>
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Click Delete to remove a department</span>
+            </div>
+            <div class="table-responsive" style="max-height: 260px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="position: sticky; top: 0; background: var(--bg-card); z-index: 2;">
+                            <th style="padding: 10px;">Code</th>
+                            <th style="padding: 10px;">Department Name</th>
+                            <th style="padding: 10px;">Students</th>
+                            <th style="text-align: right; padding: 10px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="departmentsTableBody">
+                        <!-- Populated dynamically via JavaScript with Delete option -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 1.25rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeAddDepartmentModal()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- FOOTER -->
+    <footer>
+        &copy; 2026 Attendance Management System. All Rights Reserved.
+    </footer>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';
+        let globalAttendanceData = [];
+        let globalDepartments = [];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById("headerDatePicker").value = todayStr;
+            document.getElementById("attendanceDate").value = todayStr;
+            document.getElementById("currentDateLabel").textContent = "Date: " + todayStr;
+
+            loadDepartments();
+            loadAllData();
+        });
+
+        // Dynamic Interactive Date Selection Handler
+        function handleDateSelect(selectedDate) {
+            if (!selectedDate) return;
+
+            // Keep both header and mark tab date inputs perfectly synced
+            document.getElementById("headerDatePicker").value = selectedDate;
+            document.getElementById("attendanceDate").value = selectedDate;
+            document.getElementById("currentDateLabel").textContent = "Date: " + selectedDate;
+
+            // Refresh live stats and attendance sheet for the chosen date
+            loadDashboardStats();
+            loadAttendanceSheet();
+
+            showToast(`Loaded attendance info for ${selectedDate}`);
+        }
+
+        // Tab Switching Logic
+        function switchTab(tabId, btnElement) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            btnElement.classList.add('active');
+
+            if (tabId === 'dashboardTab') loadDashboardStats();
+            if (tabId === 'markTab') loadAttendanceSheet();
+            if (tabId === 'studentsTab') loadStudents();
+            if (tabId === 'reportsTab') loadReports();
+        }
+
+        // Toast Notification System
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "toast";
+            toast.innerHTML = `<i class="fa-solid fa-circle-check" style="color: var(--success);"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // Refresh Button Functionality
+        async function handleRefresh() {
+            const icon = document.getElementById("refreshIcon");
+            icon.classList.add("fa-spin");
+
+            await loadAllData();
+
+            setTimeout(() => {
+                icon.classList.remove("fa-spin");
+                showToast("Data refreshed successfully!");
+            }, 400);
+        }
+
+        // Load Departments for Select Dropdowns & Table
+        async function loadDepartments(selectedDeptId = null) {
+            try {
+                const res = await fetch(`${API_BASE}/api/departments`);
+                const depts = await res.json();
+                globalDepartments = depts;
+
+                const deptSelect = document.getElementById("departmentFilter");
+                const mDeptSelect = document.getElementById("mDepartment");
+                const departmentsTable = document.getElementById("departmentsTableBody");
+                const deptCountBadge = document.getElementById("deptCountBadge");
+
+                if (deptCountBadge) {
+                    deptCountBadge.textContent = `${depts.length} Department${depts.length === 1 ? '' : 's'}`;
+                }
+                
+                let optHtml = '<option value="">All Departments</option>';
+                let mOptHtml = '<option value="" disabled selected>-- Select Department --</option>';
+                let tableHtml = '';
+
+                if (depts.length === 0) {
+                    mOptHtml = '<option value="" disabled selected>No departments found - add one above</option>';
+                    tableHtml = `<tr><td colspan="4" style="text-align:center; padding: 1.5rem; color: var(--text-muted);">No departments registered yet. Add one above!</td></tr>`;
+                } else {
+                    depts.forEach(d => {
+                        const count = d.student_count !== undefined ? d.student_count : 0;
+                        optHtml += `<option value="${d.id}">${d.name} (${d.code})</option>`;
+                        mOptHtml += `<option value="${d.id}">${d.name} (${d.code})</option>`;
+                        tableHtml += `
+                            <tr>
+                                <td style="padding: 10px;"><strong><span class="badge badge-info">${d.code}</span></strong></td>
+                                <td style="padding: 10px; font-weight: 500;">${d.name}</td>
+                                <td style="padding: 10px;"><span class="badge badge-info">${count} Student${count === 1 ? '' : 's'}</span></td>
+                                <td style="text-align: right; padding: 10px;">
+                                    <button class="btn btn-secondary" style="padding: 5px 12px; font-size: 0.8rem; background: var(--danger); border-color: var(--danger); color: white; display: inline-flex; align-items: center; gap: 5px;" onclick="deleteDepartment(${d.id}, '${d.name.replace(/'/g, "\\'")}')" title="Delete Department ${d.name}">
+                                        <i class="fa-solid fa-trash"></i> Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                deptSelect.innerHTML = optHtml;
+                mDeptSelect.innerHTML = mOptHtml;
+                if (selectedDeptId) {
+                    mDeptSelect.value = selectedDeptId;
+                }
+                if (departmentsTable) {
+                    departmentsTable.innerHTML = tableHtml;
+                }
+            } catch (err) {
+                console.error("Failed loading departments", err);
+            }
+        }
+
+        // Master Data Loader
+        async function loadAllData() {
+            await Promise.all([
+                loadDashboardStats(),
+                loadAttendanceSheet(),
+                loadStudents(),
+                loadReports()
+            ]);
+        }
+
+        // Load Dashboard Metrics for Chosen Date
+        async function loadDashboardStats() {
+            const targetDate = document.getElementById("attendanceDate").value;
+            try {
+                const res = await fetch(`${API_BASE}/api/stats?date=${targetDate}`);
+                const data = await res.json();
+
+                document.getElementById("kpiTotalStudents").textContent = data.total_students;
+                document.getElementById("kpiPresentCount").textContent = data.present_count;
+                document.getElementById("kpiAbsentCount").textContent = data.absent_count;
+                document.getElementById("kpiLateCount").textContent = data.late_count;
+                document.getElementById("kpiAttendanceRate").textContent = `${data.attendance_percentage}%`;
+
+                document.getElementById("progressPctText").textContent = `${data.attendance_percentage}%`;
+                document.getElementById("progressBarFill").style.width = `${data.attendance_percentage}%`;
+            } catch (err) {
+                console.error("Failed loading stats", err);
+            }
+        }
+
+        // Load Attendance Sheet for Chosen Date
+        async function loadAttendanceSheet() {
+            const targetDate = document.getElementById("attendanceDate").value;
+            document.getElementById("currentDateLabel").textContent = "Date: " + targetDate;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/attendance?date=${targetDate}`);
+                const data = await res.json();
+                globalAttendanceData = data.students || [];
+
+                renderAttendanceSheet(globalAttendanceData);
+                renderDashboardQuickTable(globalAttendanceData);
+                loadDashboardStats();
+            } catch (err) {
+                console.error("Failed loading attendance sheet", err);
+            }
+        }
+
+        function filterAttendanceSheet() {
+            const selectedDept = document.getElementById("departmentFilter").value;
+            if (!selectedDept) {
+                renderAttendanceSheet(globalAttendanceData);
+            } else {
+                const filtered = globalAttendanceData.filter(s => s.department_id == selectedDept);
+                renderAttendanceSheet(filtered);
+            }
+        }
+
+        function renderAttendanceSheet(students) {
+            const tbody = document.getElementById("attendanceSheetBody");
+            if (!students || students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--text-muted);">No student records found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = students.map(s => {
+                const st = s.status || 'Present';
+                return `
+                    <tr>
+                        <td><strong>${s.roll_no}</strong></td>
+                        <td>${s.name}</td>
+                        <td><span class="badge badge-info">${s.department_name || 'N/A'}</span></td>
+                        <td style="text-align: center;">
+                            <div class="status-group" data-student-id="${s.student_id}">
+                                <button type="button" class="status-opt ${st==='Present'?'active-present':''}" onclick="setRowStatus(this, 'Present')">Present</button>
+                                <button type="button" class="status-opt ${st==='Absent'?'active-absent':''}" onclick="setRowStatus(this, 'Absent')">Absent</button>
+                                <button type="button" class="status-opt ${st==='Late'?'active-late':''}" onclick="setRowStatus(this, 'Late')">Late</button>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text" class="input-control remark-input" data-student-id="${s.student_id}" value="${s.remarks || ''}" placeholder="Optional remark...">
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDashboardQuickTable(students) {
+            const tbody = document.getElementById("dashboardQuickTable");
+            if (!students || students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color: var(--text-muted);">No attendance logged yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = students.map(s => {
+                let badgeClass = "badge-success";
+                if (s.status === "Absent") badgeClass = "badge-danger";
+                if (s.status === "Late") badgeClass = "badge-warning";
+
+                return `
+                    <tr>
+                        <td><strong>${s.roll_no}</strong></td>
+                        <td>${s.name}</td>
+                        <td>${s.department_name || 'N/A'}</td>
+                        <td><span class="badge ${badgeClass}">${s.status || 'Present'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function setRowStatus(btn, status) {
+            const group = btn.closest('.status-group');
+            group.querySelectorAll('.status-opt').forEach(b => {
+                b.className = 'status-opt';
+            });
+
+            if (status === 'Present') btn.classList.add('active-present');
+            if (status === 'Absent') btn.classList.add('active-absent');
+            if (status === 'Late') btn.classList.add('active-late');
+        }
+
+        function markAll(status) {
+            document.querySelectorAll('#attendanceSheetBody tr').forEach(tr => {
+                const group = tr.querySelector('.status-group');
+                if (group) {
+                    group.querySelectorAll('.status-opt').forEach(b => b.className = 'status-opt');
+                    if (status === 'Present') group.children[0].classList.add('active-present');
+                    if (status === 'Absent') group.children[1].classList.add('active-absent');
+                    if (status === 'Late') group.children[2].classList.add('active-late');
+                }
+            });
+        }
+
+        async function saveAttendanceSheet() {
+            const targetDate = document.getElementById("attendanceDate").value;
+            const records = [];
+
+            document.querySelectorAll('#attendanceSheetBody tr').forEach(tr => {
+                const group = tr.querySelector('.status-group');
+                const remarkInput = tr.querySelector('.remark-input');
+
+                if (group) {
+                    const studentId = parseInt(group.getAttribute('data-student-id'));
+                    let status = "Present";
+                    if (group.querySelector('.active-present')) status = "Present";
+                    if (group.querySelector('.active-absent')) status = "Absent";
+                    if (group.querySelector('.active-late')) status = "Late";
+
+                    records.push({
+                        student_id: studentId,
+                        status: status,
+                        remarks: remarkInput ? remarkInput.value : ""
+                    });
+                }
+            });
+
+            try {
+                const res = await fetch(`${API_BASE}/api/attendance`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date: targetDate, records: records })
+                });
+
+                if (res.ok) {
+                    showToast(`Attendance saved successfully for ${targetDate}`);
+                    loadDashboardStats();
+                    loadReports();
+                } else {
+                    alert("Failed saving attendance");
+                }
+            } catch (err) {
+                console.error("Save failed", err);
+            }
+        }
+
+        // Student Directory Management
+        async function loadStudents() {
+            try {
+                const res = await fetch(`${API_BASE}/api/students`);
+                const students = await res.json();
+
+                const tbody = document.getElementById("studentsTableBody");
+                if (students.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No students registered.</td></tr>`;
+                    return;
+                }
+
+                tbody.innerHTML = students.map(s => `
+                    <tr>
+                        <td>#${s.id}</td>
+                        <td><strong>${s.roll_no}</strong></td>
+                        <td>${s.name}</td>
+                        <td>${s.email}</td>
+                        <td><span class="badge badge-info">${s.department_name || 'N/A'}</span></td>
+                        <td style="text-align: right;">
+                            <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.8rem; background: var(--danger);" onclick="deleteStudent(${s.id})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error("Failed loading students", err);
+            }
+        }
+
+        async function searchStudents() {
+            const query = document.getElementById("searchStudentInput").value;
+            try {
+                const res = await fetch(`${API_BASE}/api/students?search=${encodeURIComponent(query)}`);
+                const students = await res.json();
+                
+                const tbody = document.getElementById("studentsTableBody");
+                tbody.innerHTML = students.map(s => `
+                    <tr>
+                        <td>#${s.id}</td>
+                        <td><strong>${s.roll_no}</strong></td>
+                        <td>${s.name}</td>
+                        <td>${s.email}</td>
+                        <td><span class="badge badge-info">${s.department_name || 'N/A'}</span></td>
+                        <td style="text-align: right;">
+                            <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.8rem; background: var(--danger);" onclick="deleteStudent(${s.id})">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error("Search failed", err);
+            }
+        }
+
+        function openAddStudentModal() {
+            document.getElementById("studentModal").classList.add("active");
+        }
+
+        function closeAddStudentModal() {
+            document.getElementById("studentModal").classList.remove("active");
+        }
+
+        async function handleSaveStudent(e) {
+            e.preventDefault();
+            const deptVal = document.getElementById("mDepartment").value;
+            const payload = {
+                roll_no: document.getElementById("mRollNo").value.trim(),
+                name: document.getElementById("mName").value.trim(),
+                email: document.getElementById("mEmail").value.trim(),
+                department_id: deptVal ? parseInt(deptVal) : null
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/api/students`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    showToast("Student added successfully!");
+                    closeAddStudentModal();
+                    document.getElementById("addStudentForm").reset();
+                    loadStudents();
+                    loadAttendanceSheet();
+                    loadDepartments();
+                } else {
+                    const errData = await res.json();
+                    alert("Error adding student: " + errData.detail);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function handleSaveDepartment(e) {
+            e.preventDefault();
+            const codeInput = document.getElementById("departmentCode");
+            const nameInput = document.getElementById("departmentName");
+            const payload = {
+                code: codeInput.value.trim(),
+                name: nameInput.value.trim()
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/api/departments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json();
+                    alert("Error adding department: " + (errData.detail || "Server error"));
+                    return;
+                }
+
+                codeInput.value = "";
+                nameInput.value = "";
+                await loadDepartments();
+                showToast(`Department "${payload.name}" added successfully!`);
+            } catch (err) {
+                console.error("Failed adding department", err);
+                alert("Could not add department. Check that the server is running and try again.");
+            }
+        }
+
+        function openAddDepartmentModal() {
+            loadDepartments();
+            document.getElementById("departmentModal").classList.add("active");
+            setTimeout(() => document.getElementById("modalDeptCode").focus(), 50);
+        }
+
+        function closeAddDepartmentModal() {
+            document.getElementById("departmentModal").classList.remove("active");
+            document.getElementById("addDepartmentModalForm").reset();
+        }
+
+        async function handleSaveDepartmentModal(e) {
+            e.preventDefault();
+            const codeInput = document.getElementById("modalDeptCode");
+            const nameInput = document.getElementById("modalDeptName");
+            const code = codeInput.value.trim();
+            const name = nameInput.value.trim();
+
+            try {
+                const res = await fetch(`${API_BASE}/api/departments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ code, name })
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json();
+                    alert("Error adding department: " + (errData.detail || "Server error"));
+                    return;
+                }
+
+                const created = await res.json();
+                const newDeptId = created.id || (created.department && created.department.id);
+                codeInput.value = "";
+                nameInput.value = "";
+                await loadDepartments(newDeptId);
+                showToast(`Department "${name}" created!`);
+            } catch (err) {
+                console.error("Failed adding department", err);
+                alert("Could not add department. Check that the server is running and try again.");
+            }
+        }
+
+        async function deleteDepartment(id, name) {
+            if (!confirm(`Are you sure you want to delete department "${name}"? Students in this department will remain but will have their department unassigned.`)) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/departments/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast(`Department "${name}" deleted`);
+                    await loadDepartments();
+                    await loadStudents();
+                    await loadAttendanceSheet();
+                } else {
+                    const errData = await res.json();
+                    alert("Error deleting department: " + (errData.detail || "Server error"));
+                }
+            } catch (err) {
+                console.error("Failed deleting department", err);
+                alert("Could not delete department. Check server connection.");
+            }
+        }
+
+        async function deleteStudent(id) {
+            if (!confirm("Are you sure you want to delete this student?")) return;
+
+            try {
+                const res = await fetch(`${API_BASE}/api/students/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    showToast("Student deleted");
+                    loadStudents();
+                    loadAttendanceSheet();
+                    loadDepartments();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        // Load Reports
+        async function loadReports() {
+            try {
+                const res = await fetch(`${API_BASE}/api/reports`);
+                const reports = await res.json();
+
+                const tbody = document.getElementById("reportsTableBody");
+                tbody.innerHTML = reports.map(r => {
+                    const isEligible = r.percentage >= 75.0;
+                    const statusBadge = isEligible 
+                        ? `<span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Eligible</span>`
+                        : `<span class="badge badge-danger"><i class="fa-solid fa-triangle-exclamation"></i> Warning</span>`;
+
+                    return `
+                        <tr>
+                            <td><strong>${r.roll_no}</strong></td>
+                            <td>${r.name}</td>
+                            <td>${r.department || 'N/A'}</td>
+                            <td>${r.total_classes}</td>
+                            <td style="color: var(--success); font-weight: 600;">${r.total_present}</td>
+                            <td style="color: var(--danger); font-weight: 600;">${r.total_absent}</td>
+                            <td style="color: var(--warning); font-weight: 600;">${r.total_late}</td>
+                            <td><strong>${r.percentage}%</strong></td>
+                            <td>${statusBadge}</td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (err) {
+                console.error("Failed loading reports", err);
+            }
+        }
+    </script>
+</body>
+</html>
